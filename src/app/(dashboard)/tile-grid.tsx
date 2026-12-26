@@ -141,7 +141,7 @@ export default function TileGrid() {
           id="grid-remove-target"
           className="w-full h-20 bg-warning/25 border-dashed border-muted text-muted border-2 rounded-2xl flex flex-row justify-center items-center gap-x-4"
         >
-          <TrashIcon className="text-slate-400" />
+          <TrashIcon className="text-muted" />
           <Typography variant="h6">Drag tiles here to remove</Typography>
         </div>
       </section>
