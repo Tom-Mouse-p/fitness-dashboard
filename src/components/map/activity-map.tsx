@@ -144,14 +144,14 @@ export default function ActivityMap({
       {startCoords && (
         <Marker longitude={startCoords[0]} latitude={startCoords[1]}>
           <div className="bg-slate-100 border-gray-800 rounded-full border-2 p-0.5">
-            <StartIcon className="text-muted size-4 block" />
+            <StartIcon className="text-slate-600 size-4 block" />
           </div>
         </Marker>
       )}
       {endCoords && (
         <Marker longitude={endCoords[0]} latitude={endCoords[1]}>
           <div className="bg-slate-100 border-gray-800 rounded-full border-2 p-0.5">
-            <EndIcon className="text-muted size-4 block" />
+            <EndIcon className="text-slate-600 size-4 block" />
           </div>
         </Marker>
       )}
