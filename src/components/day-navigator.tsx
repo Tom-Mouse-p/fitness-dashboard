@@ -4,8 +4,13 @@ import { useCallback, useState } from "react";
 
 import { DateCalendar } from "@mui/x-date-pickers";
 import { PickerSelectionState } from "@mui/x-date-pickers/internals";
-import { ChevronLeft, ChevronRight, CalendarMonth } from "@mui/icons-material";
-import { IconButton, Popover, Typography } from "@mui/material";
+import {
+  ChevronLeft,
+  ChevronRight,
+  EventRepeat,
+  Today,
+} from "@mui/icons-material";
+import { ButtonGroup, Button, Popover, Typography } from "@mui/material";
 import dayjs, { Dayjs } from "dayjs";
 import localizedFormats from "dayjs/plugin/localizedFormat";
 
@@ -58,7 +63,6 @@ export default function DayNavigator({
   onSelectDay: (day: Dayjs) => void;
   disableFuture?: boolean;
 }) {
-  const today = dayjs();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   const openDatePicker = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -67,7 +71,7 @@ export default function DayNavigator({
 
   const closeDatePicker = useCallback(() => {
     setAnchorEl(null);
-  }, [setAnchorEl]);
+  }, []);
 
   const selectPreviousDay = useCallback(() => {
     onSelectDay(selectedDay.subtract(1, "day"));
@@ -77,59 +81,74 @@ export default function DayNavigator({
     onSelectDay(selectedDay.add(1, "day"));
   }, [selectedDay, onSelectDay]);
 
+  const resetToToday = useCallback(() => {
+    onSelectDay(dayjs().startOf("day"));
+  }, [onSelectDay]);
+
   const handleChange = useCallback(
     (value: Dayjs | null, state: PickerSelectionState | undefined) => {
-      if (state === "finish") {
-        if (value) {
-          onSelectDay(value);
-        }
+      if (state === "finish" && value) {
+        onSelectDay(value);
+        closeDatePicker();
       }
     },
-    [onSelectDay],
+    [onSelectDay, closeDatePicker],
   );
 
   const label = getLabel(selectedDay);
-  const isToday = selectedDay.isSame(today, "day");
+  const isToday = selectedDay.isSame(dayjs(), "day");
+  const showNextDay = !(isToday && disableFuture);
 
   return (
-    <div className="flex flex-row items-center">
-      <IconButton aria-label="previous day" onClick={selectPreviousDay}>
-        <ChevronLeft />
-      </IconButton>
-      <div className="flex flex-row items-center mx-2">
-        <Typography variant="h5" data-testid="current-day-label">
-          {label}
-        </Typography>
-        <IconButton
-          sx={{ marginLeft: 1 }}
-          onClick={openDatePicker}
-          aria-label="open date picker"
+    <div>
+      <ButtonGroup variant="outlined" aria-label="day navigation buttons">
+        <Button
+          size="small"
+          aria-label="previous day"
+          onClick={selectPreviousDay}
         >
-          <CalendarMonth />
-        </IconButton>
-        <Popover
-          open={!!anchorEl}
-          onClose={closeDatePicker}
-          anchorEl={anchorEl}
-          anchorOrigin={{
-            vertical: "bottom",
-            horizontal: "left",
-          }}
-        >
-          <DateCalendar
-            value={selectedDay}
-            onChange={handleChange}
-            disableFuture={disableFuture}
-          />
-        </Popover>
-      </div>
-      <IconButton
-        aria-label="next day"
-        onClick={selectNextDay}
-        disabled={isToday && disableFuture}
+          <ChevronLeft />
+        </Button>
+
+        <Button onClick={openDatePicker} aria-label="open date picker">
+          <Typography variant="h5" data-testid="current-day-label">
+            {label}
+          </Typography>
+        </Button>
+
+        {showNextDay && (
+          <Button size="small" aria-label="next day" onClick={selectNextDay}>
+            <ChevronRight />
+          </Button>
+        )}
+
+        {!isToday && (
+          <Button
+            size="small"
+            aria-label="reset to today"
+            title="Reset to today"
+            onClick={resetToToday}
+          >
+            <EventRepeat />
+          </Button>
+        )}
+      </ButtonGroup>
+
+      <Popover
+        open={!!anchorEl}
+        onClose={closeDatePicker}
+        anchorEl={anchorEl}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
       >
-        <ChevronRight />
-      </IconButton>
+        <DateCalendar
+          value={selectedDay}
+          onChange={handleChange}
+          disableFuture={disableFuture}
+        />
+      </Popover>
     </div>
   );
 }
