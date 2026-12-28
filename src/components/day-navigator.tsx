@@ -8,6 +8,9 @@ import {
   ChevronLeft,
   ChevronRight,
   EventRepeat,
+  ExpandCircleDownOutlined,
+  ExpandLess,
+  ExpandMore,
   Today,
 } from "@mui/icons-material";
 import { ButtonGroup, Button, Popover, Typography } from "@mui/material";
@@ -110,10 +113,19 @@ export default function DayNavigator({
           <ChevronLeft />
         </Button>
 
-        <Button onClick={openDatePicker} aria-label="open date picker">
-          <Typography variant="h5" data-testid="current-day-label">
+        <Button
+          onClick={openDatePicker}
+          aria-label="open date picker"
+          sx={{ textTransform: "none", gap: 1 }}
+        >
+          <Typography
+            variant="h5"
+            data-testid="current-day-label"
+            sx={{ fontWeight: 500, fontSize: "1rem", lineHeight: 1.5 }}
+          >
             {label}
           </Typography>
+          {anchorEl ? <ExpandLess /> : <ExpandMore />}
         </Button>
 
         {showNextDay && (
